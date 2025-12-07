@@ -11,13 +11,29 @@ function App() {
   const [checkOutFocused, setCheckOutFocused] = useState(false)
   const [carDateFocused, setCarDateFocused] = useState(false)
   const [carDate2Focused, setCarDate2Focused] = useState(false)
-  const [guests, setGuests] = useState({ rooms: 1, adults: 2 })
+  const [guests, setGuests] = useState({ rooms: 1, adults: 2, children: 0 })
   const [flightType, setFlightType] = useState('round-trip')
+  const [directFlight, setDirectFlight] = useState(false)
   const [departure, setDeparture] = useState('')
   const [arrival, setArrival] = useState('')
   const [flightAdults, setFlightAdults] = useState(1)
   const [flightChildren, setFlightChildren] = useState(0)
   const [flightClass, setFlightClass] = useState('economy')
+  const [flightDepartureDate, setFlightDepartureDate] = useState('')
+  const [flightReturnDate, setFlightReturnDate] = useState('')
+  const [showFlightDepartureCalendar, setShowFlightDepartureCalendar] = useState(false)
+  const [showFlightReturnCalendar, setShowFlightReturnCalendar] = useState(false)
+  const [flightDepartureMonth, setFlightDepartureMonth] = useState(12)
+  const [flightReturnMonth, setFlightReturnMonth] = useState(12)
+  const [flightDepartureYear, setFlightDepartureYear] = useState(2025)
+  const [flightReturnYear, setFlightReturnYear] = useState(2025)
+  const flightDepartureCalendarRef = useRef(null)
+  const flightReturnCalendarRef = useRef(null)
+  const flightDepartureInputRef = useRef(null)
+  const flightReturnInputRef = useRef(null)
+  const [showFlightGuestDropdown, setShowFlightGuestDropdown] = useState(false)
+  const flightGuestDropdownRef = useRef(null)
+  const flightGuestButtonRef = useRef(null)
   const [flightLocation, setFlightLocation] = useState('')
   const [flightDepartureTime, setFlightDepartureTime] = useState('am')
   const [flightReturnTime1, setFlightReturnTime1] = useState('am')
@@ -33,28 +49,39 @@ function App() {
   const [carReturnLocationPlace, setCarReturnLocationPlace] = useState('')
   const [carTime1, setCarTime1] = useState('am')
   const [carTime2, setCarTime2] = useState('am')
+  const [carPickupTime, setCarPickupTime] = useState('10:00')
+  const [carReturnTime, setCarReturnTime] = useState('10:00')
   const [carReturnLocation, setCarReturnLocation] = useState('same')
   const [showCarReturnDropdown, setShowCarReturnDropdown] = useState(false)
+  const [carLicenseCountry, setCarLicenseCountry] = useState('베트남')
   const [carDate, setCarDate] = useState('')
   const [showCarCalendar, setShowCarCalendar] = useState(false)
   const [carMonth, setCarMonth] = useState(12)
+  const [carYear, setCarYear] = useState(2025)
   const carCalendarRef = useRef(null)
   const carDateInputRef = useRef(null)
   const [carDate2, setCarDate2] = useState('')
   const [showCarCalendar2, setShowCarCalendar2] = useState(false)
   const [carMonth2, setCarMonth2] = useState(12)
+  const [carYear2, setCarYear2] = useState(2025)
   const carCalendar2Ref = useRef(null)
   const carDate2InputRef = useRef(null)
+  const [carAge, setCarAge] = useState(18)
   const [showCheckInCalendar, setShowCheckInCalendar] = useState(false)
   const [showCheckOutCalendar, setShowCheckOutCalendar] = useState(false)
   const [checkInMonth, setCheckInMonth] = useState(12)
   const [checkOutMonth, setCheckOutMonth] = useState(12)
+  const [checkInYear, setCheckInYear] = useState(2025)
+  const [checkOutYear, setCheckOutYear] = useState(2025)
   const checkInCalendarRef = useRef(null)
   const checkOutCalendarRef = useRef(null)
   const checkInInputRef = useRef(null)
   const checkOutInputRef = useRef(null)
   const carReturnDropdownRef = useRef(null)
   const carReturnButtonRef = useRef(null)
+  const [showGuestDropdown, setShowGuestDropdown] = useState(false)
+  const guestDropdownRef = useRef(null)
+  const guestButtonRef = useRef(null)
 
   // 외부 클릭 감지
   useEffect(() => {
@@ -108,13 +135,53 @@ function App() {
       ) {
         setShowCarCalendar2(false)
       }
+
+      if (
+        showGuestDropdown &&
+        guestDropdownRef.current &&
+        guestButtonRef.current &&
+        !guestDropdownRef.current.contains(event.target) &&
+        !guestButtonRef.current.contains(event.target)
+      ) {
+        setShowGuestDropdown(false)
+      }
+
+      if (
+        showFlightDepartureCalendar &&
+        flightDepartureCalendarRef.current &&
+        flightDepartureInputRef.current &&
+        !flightDepartureCalendarRef.current.contains(event.target) &&
+        !flightDepartureInputRef.current.contains(event.target)
+      ) {
+        setShowFlightDepartureCalendar(false)
+      }
+      
+      if (
+        showFlightReturnCalendar &&
+        flightReturnCalendarRef.current &&
+        flightReturnInputRef.current &&
+        !flightReturnCalendarRef.current.contains(event.target) &&
+        !flightReturnInputRef.current.contains(event.target)
+      ) {
+        setShowFlightReturnCalendar(false)
+      }
+
+      if (
+        showFlightGuestDropdown &&
+        flightGuestDropdownRef.current &&
+        flightGuestButtonRef.current &&
+        !flightGuestDropdownRef.current.contains(event.target) &&
+        !flightGuestButtonRef.current.contains(event.target)
+      ) {
+        setShowFlightGuestDropdown(false)
+      }
     }
 
     document.addEventListener('mousedown', handleClickOutside)
     return () => {
       document.removeEventListener('mousedown', handleClickOutside)
     }
-  }, [showCheckInCalendar, showCheckOutCalendar, showCarReturnDropdown, showCarCalendar, showCarCalendar2])
+  }, [showCheckInCalendar, showCheckOutCalendar, showCarReturnDropdown, showCarCalendar, showCarCalendar2, showGuestDropdown, showFlightDepartureCalendar, showFlightReturnCalendar, showFlightGuestDropdown])
 
   const popularDestinations = [
     { ko: '서울 호텔', en: 'Seoul Hotels', zh: '首尔酒店' },
@@ -172,9 +239,26 @@ function App() {
     { ko: '도쿄도 호텔', en: 'Tokyo Prefecture Hotels', zh: '东京都酒店' }
   ]
 
+
   const handleSearch = (e) => {
     e.preventDefault()
     console.log('Search:', { activeTab, checkIn, checkOut, guests })
+  }
+
+  const swapDepartureArrival = () => {
+    const temp = departure
+    setDeparture(arrival)
+    setArrival(temp)
+  }
+
+  const formatDateForDisplay = (dateString) => {
+    if (!dateString) return ''
+    const date = new Date(dateString)
+    const month = date.getMonth() + 1
+    const day = date.getDate()
+    const weekdays = ['일', '월', '화', '수', '목', '금', '토']
+    const weekday = weekdays[date.getDay()]
+    return `${month}월 ${day}일(${weekday})`
   }
 
   const getTodayDate = () => {
@@ -202,6 +286,14 @@ function App() {
 
   const decreaseAdults = () => {
     setGuests(prev => ({ ...prev, adults: Math.max(1, prev.adults - 1) }))
+  }
+
+  const increaseChildren = () => {
+    setGuests(prev => ({ ...prev, children: prev.children + 1 }))
+  }
+
+  const decreaseChildren = () => {
+    setGuests(prev => ({ ...prev, children: Math.max(0, prev.children - 1) }))
   }
 
   const increaseFlightAdults = () => {
@@ -247,69 +339,180 @@ function App() {
   }
 
   const handleDateSelect = (day, month, type) => {
-    const currentYear = 2025
+    let currentYear
+    if (type === 'checkIn') {
+      currentYear = checkInYear
+    } else if (type === 'checkOut') {
+      currentYear = checkOutYear
+    } else if (type === 'flightDeparture') {
+      currentYear = flightDepartureYear
+    } else if (type === 'flightReturn') {
+      currentYear = flightReturnYear
+    }
+    
     const selectedDate = `${currentYear}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`
     
     if (type === 'checkIn') {
       setCheckIn(selectedDate)
       setShowCheckInCalendar(false)
-    } else {
+    } else if (type === 'checkOut') {
       setCheckOut(selectedDate)
       setShowCheckOutCalendar(false)
+    } else if (type === 'flightDeparture') {
+      setFlightDepartureDate(selectedDate)
+      if (flightType === 'round-trip' && !flightReturnDate) {
+        setShowFlightDepartureCalendar(false)
+        setShowFlightReturnCalendar(true)
+      } else {
+        setShowFlightDepartureCalendar(false)
+      }
+    } else if (type === 'flightReturn') {
+      setFlightReturnDate(selectedDate)
+      setShowFlightReturnCalendar(false)
     }
   }
 
   const handleMonthChange = (direction, type) => {
     if (type === 'checkIn') {
       if (direction === 'next') {
-        setCheckInMonth(prev => prev === 12 ? 1 : prev + 1)
+        if (checkInMonth === 12) {
+          setCheckInMonth(1)
+          setCheckInYear(prev => prev + 1)
+        } else {
+          setCheckInMonth(prev => prev + 1)
+        }
       } else {
-        setCheckInMonth(prev => prev === 1 ? 12 : prev - 1)
+        if (checkInMonth === 1) {
+          setCheckInMonth(12)
+          setCheckInYear(prev => prev - 1)
+        } else {
+          setCheckInMonth(prev => prev - 1)
+        }
       }
     } else if (type === 'checkOut') {
       if (direction === 'next') {
-        setCheckOutMonth(prev => prev === 12 ? 1 : prev + 1)
+        if (checkOutMonth === 12) {
+          setCheckOutMonth(1)
+          setCheckOutYear(prev => prev + 1)
+        } else {
+          setCheckOutMonth(prev => prev + 1)
+        }
       } else {
-        setCheckOutMonth(prev => prev === 1 ? 12 : prev - 1)
+        if (checkOutMonth === 1) {
+          setCheckOutMonth(12)
+          setCheckOutYear(prev => prev - 1)
+        } else {
+          setCheckOutMonth(prev => prev - 1)
+        }
+      }
+    } else if (type === 'flightDeparture') {
+      if (direction === 'next') {
+        if (flightDepartureMonth === 12) {
+          setFlightDepartureMonth(1)
+          setFlightDepartureYear(prev => prev + 1)
+        } else {
+          setFlightDepartureMonth(prev => prev + 1)
+        }
+      } else {
+        if (flightDepartureMonth === 1) {
+          setFlightDepartureMonth(12)
+          setFlightDepartureYear(prev => prev - 1)
+        } else {
+          setFlightDepartureMonth(prev => prev - 1)
+        }
+      }
+    } else if (type === 'flightReturn') {
+      if (direction === 'next') {
+        if (flightReturnMonth === 12) {
+          setFlightReturnMonth(1)
+          setFlightReturnYear(prev => prev + 1)
+        } else {
+          setFlightReturnMonth(prev => prev + 1)
+        }
+      } else {
+        if (flightReturnMonth === 1) {
+          setFlightReturnMonth(12)
+          setFlightReturnYear(prev => prev - 1)
+        } else {
+          setFlightReturnMonth(prev => prev - 1)
+        }
       }
     } else if (type === 'car') {
       if (direction === 'next') {
-        setCarMonth(prev => prev === 12 ? 1 : prev + 1)
+        if (carMonth === 12) {
+          setCarMonth(1)
+          setCarYear(prev => prev + 1)
+        } else {
+          setCarMonth(prev => prev + 1)
+        }
       } else {
-        setCarMonth(prev => prev === 1 ? 12 : prev - 1)
+        if (carMonth === 1) {
+          setCarMonth(12)
+          setCarYear(prev => prev - 1)
+        } else {
+          setCarMonth(prev => prev - 1)
+        }
       }
     } else if (type === 'car2') {
       if (direction === 'next') {
-        setCarMonth2(prev => prev === 12 ? 1 : prev + 1)
+        if (carMonth2 === 12) {
+          setCarMonth2(1)
+          setCarYear2(prev => prev + 1)
+        } else {
+          setCarMonth2(prev => prev + 1)
+        }
       } else {
-        setCarMonth2(prev => prev === 1 ? 12 : prev - 1)
+        if (carMonth2 === 1) {
+          setCarMonth2(12)
+          setCarYear2(prev => prev - 1)
+        } else {
+          setCarMonth2(prev => prev - 1)
+        }
       }
     }
   }
 
   const handleCarDateSelect = (day, month) => {
-    const currentYear = 2025
-    const selectedDate = `${currentYear}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`
+    const selectedDate = `${carYear}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`
     setCarDate(selectedDate)
     setShowCarCalendar(false)
   }
 
   const handleCarDateSelect2 = (day, month) => {
-    const currentYear = 2025
-    const selectedDate = `${currentYear}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`
+    const selectedDate = `${carYear2}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`
     setCarDate2(selectedDate)
     setShowCarCalendar2(false)
   }
 
   const renderCalendar = (type) => {
-    const currentMonth = type === 'checkIn' ? checkInMonth : checkOutMonth
-    const currentYear = 2025
-    const selectedDate = type === 'checkIn' ? checkIn : checkOut
+    let currentMonth, currentYear, selectedDate
+    if (type === 'checkIn') {
+      currentMonth = checkInMonth
+      currentYear = checkInYear
+      selectedDate = checkIn
+    } else if (type === 'checkOut') {
+      currentMonth = checkOutMonth
+      currentYear = checkOutYear
+      selectedDate = checkOut
+    } else if (type === 'flightDeparture') {
+      currentMonth = flightDepartureMonth
+      currentYear = flightDepartureYear
+      selectedDate = flightDepartureDate
+    } else if (type === 'flightReturn') {
+      currentMonth = flightReturnMonth
+      currentYear = flightReturnYear
+      selectedDate = flightReturnDate
+    }
+    
+    // 윤년 계산
+    const isLeapYear = (year) => {
+      return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0)
+    }
     
     // 각 월의 일수 정의
     const daysInMonthMap = {
       1: 31,   // 1월: 31일
-      2: 28,   // 2월: 28일
+      2: isLeapYear(currentYear) ? 29 : 28,   // 2월: 윤년이면 29일, 아니면 28일
       3: 31,   // 3월: 31일
       4: 30,   // 4월: 30일
       5: 31,   // 5월: 31일
@@ -325,23 +528,9 @@ function App() {
     const daysInMonth = daysInMonthMap[currentMonth]
     const days = Array.from({ length: daysInMonth }, (_, i) => i + 1)
     
-    // 각 월의 첫 번째 날의 요일 계산 (2025년 기준)
-    const firstDayOfWeekMap = {
-      1: 3,   // 1월 1일: 수요일
-      2: 6,   // 2월 1일: 토요일
-      3: 6,   // 3월 1일: 토요일
-      4: 2,   // 4월 1일: 화요일
-      5: 4,   // 5월 1일: 목요일
-      6: 0,   // 6월 1일: 일요일
-      7: 2,   // 7월 1일: 화요일
-      8: 5,   // 8월 1일: 금요일
-      9: 1,   // 9월 1일: 월요일
-      10: 3,  // 10월 1일: 수요일
-      11: 6,  // 11월 1일: 토요일
-      12: 1   // 12월 1일: 월요일
-    }
-    
-    const firstDayOfWeek = firstDayOfWeekMap[currentMonth]
+    // 첫 번째 날의 요일 계산 (동적)
+    const firstDay = new Date(currentYear, currentMonth - 1, 1)
+    const firstDayOfWeek = firstDay.getDay()
     const monthNames = ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월']
     
     return (
@@ -396,13 +585,18 @@ function App() {
 
   const renderCarCalendar = () => {
     const currentMonth = carMonth
-    const currentYear = 2025
+    const currentYear = carYear
     const selectedDate = carDate
+    
+    // 윤년 계산
+    const isLeapYear = (year) => {
+      return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0)
+    }
     
     // 각 월의 일수 정의
     const daysInMonthMap = {
       1: 31,   // 1월: 31일
-      2: 28,   // 2월: 28일
+      2: isLeapYear(currentYear) ? 29 : 28,   // 2월: 윤년이면 29일, 아니면 28일
       3: 31,   // 3월: 31일
       4: 30,   // 4월: 30일
       5: 31,   // 5월: 31일
@@ -418,23 +612,9 @@ function App() {
     const daysInMonth = daysInMonthMap[currentMonth]
     const days = Array.from({ length: daysInMonth }, (_, i) => i + 1)
     
-    // 각 월의 첫 번째 날의 요일 계산 (2025년 기준)
-    const firstDayOfWeekMap = {
-      1: 3,   // 1월 1일: 수요일
-      2: 6,   // 2월 1일: 토요일
-      3: 6,   // 3월 1일: 토요일
-      4: 2,   // 4월 1일: 화요일
-      5: 4,   // 5월 1일: 목요일
-      6: 0,   // 6월 1일: 일요일
-      7: 2,   // 7월 1일: 화요일
-      8: 5,   // 8월 1일: 금요일
-      9: 1,   // 9월 1일: 월요일
-      10: 3,  // 10월 1일: 수요일
-      11: 6,  // 11월 1일: 토요일
-      12: 1   // 12월 1일: 월요일
-    }
-    
-    const firstDayOfWeek = firstDayOfWeekMap[currentMonth]
+    // 첫 번째 날의 요일 계산 (동적)
+    const firstDay = new Date(currentYear, currentMonth - 1, 1)
+    const firstDayOfWeek = firstDay.getDay()
     const monthNames = ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월']
     
     return (
@@ -489,13 +669,18 @@ function App() {
 
   const renderCarCalendar2 = () => {
     const currentMonth = carMonth2
-    const currentYear = 2025
+    const currentYear = carYear2
     const selectedDate = carDate2
+    
+    // 윤년 계산
+    const isLeapYear = (year) => {
+      return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0)
+    }
     
     // 각 월의 일수 정의
     const daysInMonthMap = {
       1: 31,   // 1월: 31일
-      2: 28,   // 2월: 28일
+      2: isLeapYear(currentYear) ? 29 : 28,   // 2월: 윤년이면 29일, 아니면 28일
       3: 31,   // 3월: 31일
       4: 30,   // 4월: 30일
       5: 31,   // 5월: 31일
@@ -511,23 +696,9 @@ function App() {
     const daysInMonth = daysInMonthMap[currentMonth]
     const days = Array.from({ length: daysInMonth }, (_, i) => i + 1)
     
-    // 각 월의 첫 번째 날의 요일 계산 (2025년 기준)
-    const firstDayOfWeekMap = {
-      1: 3,   // 1월 1일: 수요일
-      2: 6,   // 2월 1일: 토요일
-      3: 6,   // 3월 1일: 토요일
-      4: 2,   // 4월 1일: 화요일
-      5: 4,   // 5월 1일: 목요일
-      6: 0,   // 6월 1일: 일요일
-      7: 2,   // 7월 1일: 화요일
-      8: 5,   // 8월 1일: 금요일
-      9: 1,   // 9월 1일: 월요일
-      10: 3,  // 10월 1일: 수요일
-      11: 6,  // 11월 1일: 토요일
-      12: 1   // 12월 1일: 월요일
-    }
-    
-    const firstDayOfWeek = firstDayOfWeekMap[currentMonth]
+    // 첫 번째 날의 요일 계산 (동적)
+    const firstDay = new Date(currentYear, currentMonth - 1, 1)
+    const firstDayOfWeek = firstDay.getDay()
     const monthNames = ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월']
     
     return (
@@ -545,7 +716,7 @@ function App() {
             onClick={() => handleMonthChange('next', 'car2')}
           >
             →
-        </button>
+          </button>
         </div>
         <div className="calendar-weekdays">
           <div className="calendar-weekday">일</div>
@@ -618,11 +789,11 @@ function App() {
             </a>
           </nav>
           <div className="header-actions">
-            <button className="signup-btn">
-              {language === 'ko' ? '회원가입' : language === 'en' ? 'Sign up' : '注册'}
-            </button>
             <button className="login-btn">
               {language === 'ko' ? '로그인' : language === 'en' ? 'Login' : '登录'}
+            </button>
+            <button className="signup-btn">
+              {language === 'ko' ? '회원가입' : language === 'en' ? 'Sign up' : '注册'}
             </button>
             <div className="language-select-wrapper">
               <svg
@@ -737,6 +908,9 @@ function App() {
                     }}
                     placeholder={language === 'ko' ? '연도-월-일' : 'YYYY-MM-DD'}
                   />
+                  <label className="date-label">
+                    {language === 'ko' ? '체크인' : language === 'en' ? 'Check-in' : '入住'}
+                  </label>
                   {showCheckInCalendar && (
                     <div ref={checkInCalendarRef} className="calendar-container">
                       {renderCalendar('checkIn')}
@@ -764,72 +938,156 @@ function App() {
                     }}
                     placeholder={language === 'ko' ? '연도-월-일' : 'YYYY-MM-DD'}
                   />
+                  <label className="date-label">
+                    {language === 'ko' ? '체크아웃' : language === 'en' ? 'Check-out' : '退房'}
+                  </label>
                   {showCheckOutCalendar && (
                     <div ref={checkOutCalendarRef} className="calendar-container">
                       {renderCalendar('checkOut')}
                     </div>
                   )}
                 </div>
-                <div className="search-input-group guest-selector">
-                  <div className="guest-control">
-                    <div className="guest-label">
-                      {language === 'ko' ? '객실' : language === 'en' ? 'Rooms' : '房间'}
+                <div className="search-input-group guest-selector-wrapper">
+                  <button
+                    ref={guestButtonRef}
+                    type="button"
+                    className="guest-selector-button"
+                    onClick={() => setShowGuestDropdown(!showGuestDropdown)}
+                  >
+                    <span>
+                      {language === 'ko' 
+                        ? `객실 ${guests.rooms}, 성인 ${guests.adults}, 어린이 ${guests.children}`
+                        : language === 'en'
+                        ? `Rooms ${guests.rooms}, Adults ${guests.adults}, Children ${guests.children}`
+                        : `房间 ${guests.rooms}, 成人 ${guests.adults}, 儿童 ${guests.children}`}
+                    </span>
+                    <svg 
+                      xmlns="http://www.w3.org/2000/svg" 
+                      fill="none" 
+                      viewBox="0 0 24 24" 
+                      strokeWidth={1.5} 
+                      stroke="currentColor" 
+                      className="dropdown-arrow-icon"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                    </svg>
+                  </button>
+                  {showGuestDropdown && (
+                    <div ref={guestDropdownRef} className="guest-dropdown">
+                      <div className="guest-control">
+                        <div className="guest-label">
+                          {language === 'ko' ? '객실' : language === 'en' ? 'Rooms' : '房间'}
+                        </div>
+                        <div className="counter-controls">
+                          <button 
+                            type="button" 
+                            className="counter-btn"
+                            onClick={decreaseRooms}
+                            disabled={guests.rooms <= 1}
+                          >
+                            -
+                          </button>
+                          <span className="counter-value">{guests.rooms}</span>
+                          <button 
+                            type="button" 
+                            className="counter-btn"
+                            onClick={increaseRooms}
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+                      <div className="guest-control">
+                        <div className="guest-label">
+                          {language === 'ko' ? '성인' : language === 'en' ? 'Adults' : '成人'}
+                        </div>
+                        <div className="counter-controls">
+                          <button 
+                            type="button" 
+                            className="counter-btn"
+                            onClick={decreaseAdults}
+                            disabled={guests.adults <= 1}
+                          >
+                            -
+                          </button>
+                          <span className="counter-value">{guests.adults}</span>
+                          <button 
+                            type="button" 
+                            className="counter-btn"
+                            onClick={increaseAdults}
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+                      <div className="guest-control">
+                        <div className="guest-label">
+                          {language === 'ko' ? '어린이' : language === 'en' ? 'Children' : '儿童'}
+                        </div>
+                        <div className="counter-controls">
+                          <button 
+                            type="button" 
+                            className="counter-btn"
+                            onClick={decreaseChildren}
+                            disabled={guests.children <= 0}
+                          >
+                            -
+                          </button>
+                          <span className="counter-value">{guests.children}</span>
+                          <button 
+                            type="button" 
+                            className="counter-btn"
+                            onClick={increaseChildren}
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
                     </div>
-                    <div className="counter-controls">
-                      <button 
-                        type="button" 
-                        className="counter-btn"
-                        onClick={decreaseRooms}
-                        disabled={guests.rooms <= 1}
-                      >
-                        -
-                      </button>
-                      <span className="counter-value">{guests.rooms}</span>
-                      <button 
-                        type="button" 
-                        className="counter-btn"
-                        onClick={increaseRooms}
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                  <div className="guest-control">
-                    <div className="guest-label">
-                      {language === 'ko' ? '투숙객' : language === 'en' ? 'Guests' : '入住人数'}
-                    </div>
-                    <div className="counter-controls">
-                      <button 
-                        type="button" 
-                        className="counter-btn"
-                        onClick={decreaseAdults}
-                        disabled={guests.adults <= 1}
-                      >
-                        -
-                      </button>
-                      <span className="counter-value">{guests.adults}</span>
-                      <button 
-                        type="button" 
-                        className="counter-btn"
-                        onClick={increaseAdults}
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
+                  )}
                 </div>
               </>
             ) : activeTab === 'flights' ? (
               <>
-                <div className="search-input-group flight-type-selector">
-                  <select 
-                    className="flight-type-select"
-                    value={flightType}
-                    onChange={(e) => setFlightType(e.target.value)}
-                  >
-                    <option value="round-trip">{language === 'ko' ? '왕복' : 'Round-trip'}</option>
-                    <option value="one-way">{language === 'ko' ? '편도' : 'One-way'}</option>
-                  </select>
+                <div className="flight-type-radio-group">
+                  <label className="flight-type-radio">
+                    <input 
+                      type="radio"
+                      name="flightType"
+                      value="round-trip"
+                      checked={flightType === 'round-trip'}
+                      onChange={(e) => setFlightType(e.target.value)}
+                    />
+                    <span>{language === 'ko' ? '왕복' : 'Round-trip'}</span>
+                  </label>
+                  <label className="flight-type-radio">
+                    <input 
+                      type="radio"
+                      name="flightType"
+                      value="one-way"
+                      checked={flightType === 'one-way'}
+                      onChange={(e) => setFlightType(e.target.value)}
+                    />
+                    <span>{language === 'ko' ? '편도' : 'One-way'}</span>
+                  </label>
+                  <label className="flight-type-radio">
+                    <input 
+                      type="radio"
+                      name="flightType"
+                      value="multi-city"
+                      checked={flightType === 'multi-city'}
+                      onChange={(e) => setFlightType(e.target.value)}
+                    />
+                    <span>{language === 'ko' ? '다구간' : 'Multi-city'}</span>
+                  </label>
+                  <label className="direct-flight-checkbox">
+                    <input 
+                      type="checkbox"
+                      checked={directFlight}
+                      onChange={(e) => setDirectFlight(e.target.checked)}
+                    />
+                    <span>{language === 'ko' ? '직항' : 'Direct'}</span>
+                  </label>
                 </div>
                 <div className="search-input-group">
                   <input 
@@ -840,6 +1098,22 @@ function App() {
                     onChange={(e) => setDeparture(e.target.value)}
                   />
                 </div>
+                <div className="swap-icon-container">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth={2}
+                    stroke="currentColor"
+                    className="swap-icon"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M7.5 6L3 10.5m0 0L7.5 15M3 10.5h18m0 0L16.5 15m4.5-4.5L16.5 6"
+                    />
+                  </svg>
+                </div>
                 <div className="search-input-group">
                   <input 
                     type="text" 
@@ -849,256 +1123,226 @@ function App() {
                     onChange={(e) => setArrival(e.target.value)}
                   />
                 </div>
-                <div className="search-input-group guest-selector">
-                  <div className="guest-control">
-                    <div className="guest-label">
-                      {language === 'ko' ? '성인' : language === 'en' ? 'Adults' : '成人'}
+                <div className="search-input-group date-range-wrapper">
+                  <input 
+                    ref={flightDepartureInputRef}
+                    type="text" 
+                    className="search-input date-range-input"
+                    value={flightType === 'round-trip' && flightDepartureDate && flightReturnDate 
+                      ? `${formatDateForDisplay(flightDepartureDate)} - ${formatDateForDisplay(flightReturnDate)}`
+                      : flightDepartureDate 
+                        ? formatDateForDisplay(flightDepartureDate)
+                        : ''}
+                    onChange={(e) => {}}
+                    onFocus={(e) => {
+                      if (flightType === 'round-trip' && flightDepartureDate && !flightReturnDate) {
+                        setShowFlightReturnCalendar(true)
+                        setShowFlightDepartureCalendar(false)
+                      } else {
+                        setShowFlightDepartureCalendar(true)
+                        setShowFlightReturnCalendar(false)
+                      }
+                    }}
+                    onClick={(e) => {
+                      if (flightType === 'round-trip' && flightDepartureDate && !flightReturnDate) {
+                        setShowFlightReturnCalendar(true)
+                        setShowFlightDepartureCalendar(false)
+                      } else {
+                        setShowFlightDepartureCalendar(true)
+                        setShowFlightReturnCalendar(false)
+                      }
+                    }}
+                    placeholder={language === 'ko' ? '날짜 선택' : 'Select date'}
+                    readOnly
+                  />
+                  {showFlightDepartureCalendar && (
+                    <div ref={flightDepartureCalendarRef} className="calendar-container">
+                      {renderCalendar('flightDeparture')}
                     </div>
-                    <div className="counter-controls">
-                      <button 
-                        type="button" 
-                        className="counter-btn"
-                        onClick={decreaseFlightAdults}
-                        disabled={flightAdults <= 1}
-                      >
-                        -
-                      </button>
-                      <span className="counter-value">{flightAdults}</span>
-                      <button 
-                        type="button" 
-                        className="counter-btn"
-                        onClick={increaseFlightAdults}
-                      >
-                        +
-                      </button>
+                  )}
+                  {showFlightReturnCalendar && (
+                    <div ref={flightReturnCalendarRef} className="calendar-container">
+                      {renderCalendar('flightReturn')}
                     </div>
-                  </div>
-                  <div className="guest-control">
-                    <div className="guest-label">
-                      {language === 'ko' ? '아동' : language === 'en' ? 'Children' : '儿童'}
+                  )}
+                </div>
+                <div className="search-input-group guest-selector-wrapper">
+                  <button
+                    ref={flightGuestButtonRef}
+                    type="button"
+                    className="guest-selector-button"
+                    onClick={() => setShowFlightGuestDropdown(!showFlightGuestDropdown)}
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      strokeWidth={1.5}
+                      stroke="currentColor"
+                      className="guest-icon"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"
+                      />
+                    </svg>
+                    <span className="guest-selector-text">
+                      <span className="guest-count">
+                        {language === 'ko' 
+                          ? `탑승객 ${flightAdults + flightChildren}명`
+                          : language === 'en'
+                          ? `${flightAdults + flightChildren} Passenger${flightAdults + flightChildren > 1 ? 's' : ''}`
+                          : `${flightAdults + flightChildren} 乘客`}
+                      </span>
+                      <span className="seat-class">
+                        {language === 'ko' 
+                          ? flightClass === 'economy' ? '일반석' : flightClass === 'business' ? '비즈니스석' : '일등석'
+                          : language === 'en'
+                          ? flightClass === 'economy' ? 'Economy' : flightClass === 'business' ? 'Business' : 'First'
+                          : flightClass === 'economy' ? '经济舱' : flightClass === 'business' ? '商务舱' : '头等舱'}
+                      </span>
+                    </span>
+                    <svg 
+                      xmlns="http://www.w3.org/2000/svg" 
+                      fill="none" 
+                      viewBox="0 0 24 24" 
+                      strokeWidth={1.5} 
+                      stroke="currentColor" 
+                      className="dropdown-arrow-icon"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                    </svg>
+                  </button>
+                  {showFlightGuestDropdown && (
+                    <div ref={flightGuestDropdownRef} className="guest-dropdown">
+                      <div className="guest-control">
+                        <div className="guest-label">
+                          {language === 'ko' ? '성인' : language === 'en' ? 'Adults' : '成人'}
+                        </div>
+                        <div className="counter-controls">
+                          <button 
+                            type="button" 
+                            className="counter-btn"
+                            onClick={decreaseFlightAdults}
+                            disabled={flightAdults <= 1}
+                          >
+                            -
+                          </button>
+                          <span className="counter-value">{flightAdults}</span>
+                          <button 
+                            type="button" 
+                            className="counter-btn"
+                            onClick={increaseFlightAdults}
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+                      <div className="guest-control">
+                        <div className="guest-label">
+                          {language === 'ko' ? '어린이' : language === 'en' ? 'Children' : '儿童'}
+                        </div>
+                        <div className="counter-controls">
+                          <button 
+                            type="button" 
+                            className="counter-btn"
+                            onClick={decreaseFlightChildren}
+                            disabled={flightChildren <= 0}
+                          >
+                            -
+                          </button>
+                          <span className="counter-value">{flightChildren}</span>
+                          <button 
+                            type="button" 
+                            className="counter-btn"
+                            onClick={increaseFlightChildren}
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+                      <div className="guest-control">
+                        <div className="guest-label">
+                          {language === 'ko' ? '좌석 등급' : language === 'en' ? 'Class' : '座位等级'}
+                        </div>
+                        <div className="counter-controls">
+                          <select 
+                            value={flightClass}
+                            onChange={(e) => setFlightClass(e.target.value)}
+                            className="class-select"
+                          >
+                            <option value="economy">{language === 'ko' ? '일반석' : language === 'en' ? 'Economy' : '经济舱'}</option>
+                            <option value="business">{language === 'ko' ? '비즈니스석' : language === 'en' ? 'Business' : '商务舱'}</option>
+                            <option value="first">{language === 'ko' ? '일등석' : language === 'en' ? 'First' : '头等舱'}</option>
+                          </select>
+                        </div>
+                      </div>
                     </div>
-                    <div className="counter-controls">
-                      <button 
-                        type="button" 
-                        className="counter-btn"
-                        onClick={decreaseFlightChildren}
-                        disabled={flightChildren <= 0}
-                      >
-                        -
-                      </button>
-                      <span className="counter-value">{flightChildren}</span>
-                      <button 
-                        type="button" 
-                        className="counter-btn"
-                        onClick={increaseFlightChildren}
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                  <div className="guest-control">
-                    <div className="guest-label">
-                      {language === 'ko' ? '좌석등급' : language === 'en' ? 'Class' : '舱位'}
-                    </div>
-                    <div className="select-wrapper">
-                      <select 
-                        className="search-input flight-class"
-                        value={flightClass}
-                        onChange={(e) => setFlightClass(e.target.value)}
-                      >
-                        <option value="economy">
-                          {language === 'ko' ? '일반석' : language === 'en' ? 'Economy' : '经济舱'}
-                        </option>
-                        <option value="business">
-                          {language === 'ko' ? '비즈니스석' : language === 'en' ? 'Business' : '商务舱'}
-                        </option>
-                        <option value="first">
-                          {language === 'ko' ? '일등석' : language === 'en' ? 'First' : '头等舱'}
-                        </option>
-                      </select>
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        strokeWidth={1.5}
-                        stroke="currentColor"
-                        className="select-arrow"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="m19.5 8.25-7.5 7.5-7.5-7.5"
-                        />
-                      </svg>
-                    </div>
-                  </div>
+                  )}
                 </div>
               </>
             ) : activeTab === 'cars' ? (
               <>
-                <div className="search-input-group car-return-dropdown-wrapper">
-                  <button
-                    ref={carReturnButtonRef}
-                    type="button"
-                    className="car-return-button"
-                    onClick={() => setShowCarReturnDropdown(!showCarReturnDropdown)}
-                  >
-                    <span>{carReturnLocation === 'same' 
-                      ? (language === 'ko' ? '같은 장소에서 반납' : 'Return to same location')
-                      : (language === 'ko' ? '다른 장소에서 반납' : 'Return to different location')}</span>
-                    <span className="dropdown-arrow">▼</span>
-                  </button>
-                  {showCarReturnDropdown && (
-                    <div ref={carReturnDropdownRef} className="car-return-dropdown">
-                      <div
-                        className={`car-return-option ${carReturnLocation === 'same' ? 'selected' : ''}`}
-                        onClick={() => {
-                          setCarReturnLocation('same')
-                          setShowCarReturnDropdown(false)
-                        }}
-                      >
-                        {language === 'ko' ? '같은 장소에서 반납' : 'Return to same location'}
-                      </div>
-                      <div
-                        className={`car-return-option ${carReturnLocation === 'different' ? 'selected' : ''}`}
-                        onClick={() => {
-                          setCarReturnLocation('different')
-                          setShowCarReturnDropdown(false)
-                        }}
-                      >
-                        {language === 'ko' ? '다른 장소에서 반납' : 'Return to different location'}
-                      </div>
-                    </div>
-                  )}
+                <div className="car-return-toggle-wrapper">
+                  <label className="car-return-toggle-label">
+                    <input
+                      type="checkbox"
+                      className="car-return-toggle-checkbox"
+                      checked={carReturnLocation === 'different'}
+                      onChange={(e) => setCarReturnLocation(e.target.checked ? 'different' : 'same')}
+                    />
+                    <span className="car-return-toggle-text">
+                      {language === 'ko' ? '인수지점과 다른 지점으로 반납' : language === 'en' ? 'Return at different location' : '在不同地点还车'}
+                    </span>
+                  </label>
                 </div>
-                <div className="search-input-group">
-                  <input 
-                    type="text" 
-                    className="search-input"
-                    placeholder={
-                      language === 'ko'
-                        ? '위치'
-                        : language === 'en'
-                        ? 'Location'
-                        : '位置'
-                    }
-                    value={carLocation}
-                    onChange={(e) => setCarLocation(e.target.value)}
-                  />
-                </div>
-                <div className="search-input-group">
-                  <div className="select-wrapper">
-                    <select 
+                <div className="car-search-fields-row">
+                  <div className="search-input-group">
+                    <input 
+                      type="text" 
                       className="search-input"
-                      value={carTime1}
-                      onChange={(e) => setCarTime1(e.target.value)}
-                    >
-                      <option value="am">
-                        {language === 'ko' ? '오전' : language === 'en' ? 'AM' : '上午'}
-                      </option>
-                      <option value="pm">
-                        {language === 'ko' ? '오후' : language === 'en' ? 'PM' : '下午'}
-                      </option>
-                    </select>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      strokeWidth={1.5}
-                      stroke="currentColor"
-                      className="select-arrow"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="m19.5 8.25-7.5 7.5-7.5-7.5"
-                      />
-                    </svg>
+                      placeholder={
+                        language === 'ko'
+                          ? '공항, 도시, 역, 지역, 상권으로 검색'
+                          : language === 'en'
+                          ? 'Search by airport, city, station, region, commercial area'
+                          : '按机场、城市、车站、地区、商业区搜索'
+                      }
+                      value={carLocation}
+                      onChange={(e) => setCarLocation(e.target.value)}
+                    />
+                    <label className="date-label" style={{ top: '0.5rem', left: '1rem' }}>
+                      {language === 'ko' ? '인수장소' : language === 'en' ? 'Pickup Location' : '取车地点'}
+                    </label>
                   </div>
-                </div>
-                <div className="search-input-group date-input-wrapper">
-                  <input 
-                    ref={carDateInputRef}
-                    type="text" 
-                    className="search-input date-input"
-                    value={carDate}
-                    onChange={(e) => setCarDate(e.target.value)}
-                    onFocus={(e) => {
-                      setCarDateFocused(true)
-                      setShowCarCalendar(true)
-                    }}
-                    onBlur={() => setCarDateFocused(false)}
-                    onClick={(e) => {
-                      setCarDateFocused(true)
-                      setShowCarCalendar(true)
-                    }}
-                    placeholder={language === 'ko' ? '연도-월-일' : 'YYYY-MM-DD'}
-                  />
-                  {showCarCalendar && (
-                    <div ref={carCalendarRef} className="calendar-container">
-                      {renderCarCalendar()}
-                    </div>
-                  )}
-                </div>
-                <div className="search-input-group">
-                  <div className="select-wrapper">
-                    <select 
-                      className="search-input"
-                      value={carTime2}
-                      onChange={(e) => setCarTime2(e.target.value)}
-                    >
-                      <option value="am">
-                        {language === 'ko' ? '오전' : language === 'en' ? 'AM' : '上午'}
-                      </option>
-                      <option value="pm">
-                        {language === 'ko' ? '오후' : language === 'en' ? 'PM' : '下午'}
-                      </option>
-                    </select>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      strokeWidth={1.5}
-                      stroke="currentColor"
-                      className="select-arrow"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="m19.5 8.25-7.5 7.5-7.5-7.5"
-                      />
-                    </svg>
+                  <div className="search-input-group">
+                    <input 
+                      ref={carDateInputRef}
+                      type="text" 
+                      className="search-input date-input"
+                      value={carDate}
+                      onChange={(e) => setCarDate(e.target.value)}
+                      onFocus={(e) => {
+                        setCarDateFocused(true)
+                        setShowCarCalendar(true)
+                      }}
+                      onBlur={() => setCarDateFocused(false)}
+                      onClick={(e) => {
+                        setCarDateFocused(true)
+                        setShowCarCalendar(true)
+                      }}
+                      placeholder={language === 'ko' ? '인수날짜 연도-월-일' : language === 'en' ? 'Pickup Date YYYY-MM-DD' : '取车日期 YYYY-MM-DD'}
+                    />
+                    {showCarCalendar && (
+                      <div ref={carCalendarRef} className="calendar-container">
+                        {renderCarCalendar()}
+                      </div>
+                    )}
                   </div>
-                </div>
-                <div className="search-input-group date-input-wrapper">
-                  <input 
-                    ref={carDate2InputRef}
-                    type="text" 
-                    className="search-input date-input"
-                    value={carDate2}
-                    onChange={(e) => setCarDate2(e.target.value)}
-                    onFocus={(e) => {
-                      setCarDate2Focused(true)
-                      setShowCarCalendar2(true)
-                    }}
-                    onBlur={() => setCarDate2Focused(false)}
-                    onClick={(e) => {
-                      setCarDate2Focused(true)
-                      setShowCarCalendar2(true)
-                    }}
-                    placeholder={language === 'ko' ? '연도-월-일' : 'YYYY-MM-DD'}
-                  />
-                  {showCarCalendar2 && (
-                    <div ref={carCalendar2Ref} className="calendar-container">
-                      {renderCarCalendar2()}
-                    </div>
-                  )}
                 </div>
               </>
             ) : null}
-            <button type="submit" className="search-btn">
-              {language === 'ko' ? '검색' : language === 'en' ? 'Search' : '搜索'}
-            </button>
           </form>
         </div>
       </section>
@@ -1189,9 +1433,11 @@ function App() {
                 alt="Ritz Paris exterior"
                 className="hotel-image"
               />
-              <h4 className="hotel-name">리츠 파리 (Ritz Paris)</h4>
+              <h4 className="hotel-name">
+                {language === 'ko' ? '리츠 파리 (Ritz Paris)' : language === 'en' ? 'Ritz Paris' : '巴黎丽兹酒店 (Ritz Paris)'}
+              </h4>
               <p className="hotel-price">
-                <strong>240,0000원</strong> 부터
+                <strong>{language === 'ko' ? '240,0000원' : language === 'en' ? '₩2,400,000' : '₩2,400,000'}</strong> {language === 'ko' ? '부터' : language === 'en' ? 'from' : '起'}
               </p>
             </div>
             <div className="hotel-card">
@@ -1200,9 +1446,11 @@ function App() {
                 alt="Belmond Hotel Cipriani exterior"
                 className="hotel-image"
               />
-              <h4 className="hotel-name">벨몬드 치프리아니 (Belmond Hotel Cipriani)</h4>
+              <h4 className="hotel-name">
+                {language === 'ko' ? '벨몬드 치프리아니 (Belmond Hotel Cipriani)' : language === 'en' ? 'Belmond Hotel Cipriani' : '贝尔蒙德奇普里亚尼酒店 (Belmond Hotel Cipriani)'}
+              </h4>
               <p className="hotel-price">
-                <strong>160,0000원</strong> 부터
+                <strong>{language === 'ko' ? '160,0000원' : language === 'en' ? '₩1,600,000' : '₩1,600,000'}</strong> {language === 'ko' ? '부터' : language === 'en' ? 'from' : '起'}
               </p>
             </div>
             <div className="hotel-card">
@@ -1211,9 +1459,11 @@ function App() {
                 alt="Signiel Seoul exterior"
                 className="hotel-image"
               />
-              <h4 className="hotel-name-bold">시그니엘 서울 (Signiel Seoul)</h4>
+              <h4 className="hotel-name-bold">
+                {language === 'ko' ? '시그니엘 서울 (Signiel Seoul)' : language === 'en' ? 'Signiel Seoul' : '首尔新罗酒店 (Signiel Seoul)'}
+              </h4>
               <p className="hotel-price">
-                <strong>560,000원</strong> 부터
+                <strong>{language === 'ko' ? '560,000원' : language === 'en' ? '₩560,000' : '₩560,000'}</strong> {language === 'ko' ? '부터' : language === 'en' ? 'from' : '起'}
               </p>
             </div>
           </div>
@@ -1274,12 +1524,18 @@ function App() {
         {/* HotelsCombined style promo */}
         <section className="destinations-section">
           <h3 className="section-title">
-            지금, 전 세계 특가 호텔을 가장 합리적인 가격으로 만나보세요
+            {language === 'ko'
+              ? '지금, 전 세계 특가 호텔을 가장 합리적인 가격으로 만나보세요'
+              : language === 'en'
+              ? 'Discover special hotel deals worldwide at the most reasonable prices'
+              : '立即以最合理的价格发现全球特价酒店'}
           </h3>
           <p className="section-description">
-            우리 사이트는 전 세계 호텔을 대상으로 최대 20% 할인 혜택이 적용된 요금으로 예약이 가능한
-            프리미엄 호텔 예약 플랫폼입니다. 불필요한 수수료 없이 투명한 가격으로, 더 합리적인 숙박 선택을
-            경험해 보세요.
+            {language === 'ko'
+              ? '우리 사이트는 전 세계 호텔을 대상으로 최대 20% 할인 혜택이 적용된 요금으로 예약이 가능한 프리미엄 호텔 예약 플랫폼입니다. 불필요한 수수료 없이 투명한 가격으로, 더 합리적인 숙박 선택을 경험해 보세요.'
+              : language === 'en'
+              ? 'Our site is a premium hotel booking platform that allows you to book hotels worldwide at rates with up to 20% discount benefits. Experience more reasonable accommodation choices with transparent pricing without unnecessary fees.'
+              : '我们的网站是一个优质酒店预订平台，可让您以最高 20% 的折扣优惠预订全球酒店。以透明价格，无需不必要的费用，体验更合理的住宿选择。'}
           </p>
         </section>
 
@@ -1298,7 +1554,91 @@ function App() {
       {/* Footer */}
       <footer className="footer">
         <div className="footer-container">
-          <p>&copy; 2025 WithTravel. All rights reserved.</p>
+          <div className="footer-content">
+            <div className="footer-column">
+              <h4 className="footer-column-title">
+                {language === 'ko' ? '고객 문의' : language === 'en' ? 'Customer Service' : '客户咨询'}
+              </h4>
+              <ul className="footer-links">
+                <li><a href="#">{language === 'ko' ? '고객센터' : language === 'en' ? 'Customer Center' : '客户中心'}</a></li>
+                <li><a href="#">{language === 'ko' ? '서비스 보장제' : language === 'en' ? 'Service Guarantee' : '服务保障'}</a></li>
+                <li><a href="#">{language === 'ko' ? '서비스 상세내용' : language === 'en' ? 'Service Details' : '服务详情'}</a></li>
+              </ul>
+              <div className="social-media-icons">
+                <a href="#" className="social-icon" aria-label="Facebook">f</a>
+                <a href="#" className="social-icon" aria-label="Instagram">📷</a>
+                <a href="#" className="social-icon" aria-label="Naver Blog">N</a>
+                <a href="#" className="social-icon" aria-label="YouTube">▶</a>
+                <a href="#" className="social-icon" aria-label="KakaoTalk">💬</a>
+                <a href="#" className="social-icon" aria-label="X">X</a>
+              </div>
+            </div>
+            <div className="footer-column">
+              <h4 className="footer-column-title">
+                {language === 'ko' ? '회사소개' : language === 'en' ? 'Company Introduction' : '公司介绍'}
+              </h4>
+              <ul className="footer-links">
+                <li><a href="#">{language === 'ko' ? '위드프래블닷컴 소개' : language === 'en' ? 'WithTravel.com Introduction' : 'WithTravel.com 介绍'}</a></li>
+                <li><a href="#">{language === 'ko' ? '뉴스룸' : language === 'en' ? 'Newsroom' : '新闻室'}</a></li>
+                <li><a href="#">{language === 'ko' ? '채용' : language === 'en' ? 'Careers' : '招聘'}</a></li>
+                <li><a href="#">{language === 'ko' ? '이용약관' : language === 'en' ? 'Terms of Use' : '使用条款'}</a></li>
+                <li><a href="#">{language === 'ko' ? '개인정보 처리방침' : language === 'en' ? 'Privacy Policy' : '隐私政策'}</a></li>
+                <li><a href="#">{language === 'ko' ? '위드프래블닷컴 그룹 정보' : language === 'en' ? 'WithTravel.com Group Information' : 'WithTravel.com 集团信息'}</a></li>
+              </ul>
+            </div>
+            <div className="footer-column">
+              <h4 className="footer-column-title">
+                {language === 'ko' ? '기타 서비스' : language === 'en' ? 'Other Services' : '其他服务'}
+              </h4>
+              <ul className="footer-links">
+                <li><a href="#">IR</a></li>
+                <li><a href="#">{language === 'ko' ? '위드프래블닷컴 리워드' : language === 'en' ? 'WithTravel.com Rewards' : 'WithTravel.com 奖励'}</a></li>
+                <li><a href="#">{language === 'ko' ? '위드프래블닷컴 파트너제휴 플랫폼' : language === 'en' ? 'WithTravel.com Partner Affiliate Platform' : 'WithTravel.com 合作伙伴平台'}</a></li>
+                <li><a href="#">{language === 'ko' ? '숙소 등록' : language === 'en' ? 'Accommodation Registration' : '住宿注册'}</a></li>
+                <li><a href="#">{language === 'ko' ? '모든 호텔' : language === 'en' ? 'All Hotels' : '所有酒店'}</a></li>
+                <li><a href="#">{language === 'ko' ? '액티비티 상품 제휴' : language === 'en' ? 'Activity Product Affiliates' : '活动产品合作'}</a></li>
+                <li><a href="#">{language === 'ko' ? '보안' : language === 'en' ? 'Security' : '安全'}</a></li>
+              </ul>
+            </div>
+            <div className="footer-column">
+              <h4 className="footer-column-title">
+                {language === 'ko' ? '결제 방법' : language === 'en' ? 'Payment Methods' : '支付方式'}
+              </h4>
+            </div>
+          </div>
+          <div className="footer-bottom">
+            <p className="footer-copyright">
+              {language === 'ko' 
+                ? 'Copyright © 2025 WithTravel Travel Singapore Pte. Ltd. All rights reserved.'
+                : language === 'en'
+                ? 'Copyright © 2025 WithTravel Travel Singapore Pte. Ltd. All rights reserved.'
+                : '版权所有 © 2025 WithTravel Travel Singapore Pte. Ltd. 保留所有权利。'}
+            </p>
+            <p className="footer-legal">
+              {language === 'ko' 
+                ? '사이트 운영자: WithTravel Travel Singapore Pte. Ltd.'
+                : language === 'en'
+                ? 'Site Operator: WithTravel Travel Singapore Pte. Ltd.'
+                : '网站运营商：WithTravel Travel Singapore Pte. Ltd.'}
+            </p>
+            <p className="footer-address">
+              Unit No. #29-01, 30 Raffles Place, Singapore 048622
+            </p>
+            <p className="footer-contact">
+              {language === 'ko' 
+                ? '고객센터: 한국 1666 0060 해외 +822 6917 8777'
+                : language === 'en'
+                ? 'Customer Center: Korea 1666 0060 Overseas +822 6917 8777'
+                : '客户中心：韩国 1666 0060 海外 +822 6917 8777'}
+            </p>
+            <p className="footer-disclaimer">
+              {language === 'ko' 
+                ? '위드프래블닷컴은 통신판매중개자이며, 통신판매의 당사자가 아닙니다. 상품의 예약, 이용 및 환불 등과 관련한 의무와 책임은 각 판매자에게 있습니다.'
+                : language === 'en'
+                ? 'WithTravel.com is a telecommunications sales intermediary and is not a party to telecommunications sales. The obligations and responsibilities related to product reservations, use, refunds, etc. are with each seller.'
+                : 'WithTravel.com 是电信销售中介，不是电信销售的一方。与产品预订、使用和退款等相关的义务和责任由各销售商承担。'}
+            </p>
+          </div>
         </div>
       </footer>
     </div>
